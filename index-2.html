@@ -1,0 +1,1288 @@
+<!--
+  ===========================================================================
+  PRAISE & PROGRESS FAITH CHARITY FOUNDATION - WEBSITE
+  ===========================================================================
+  This is a single-page site: every "page" (Home, Charter, Programs, Join Us,
+  Support/Stewardship, and now Member Portal + Messages) lives in this ONE
+  HTML file as a <main> or <section> block with id="page-something".
+  Only one is visible at a time - the navigateTo('pageId') JS function
+  (near the bottom, in <script>) hides all of them and shows the one you ask for.
+
+  QUICK MAP OF THIS FILE:
+    1. <head>            - fonts, Tailwind CSS setup, small custom styles
+    2. <nav>              - top menu bar (desktop + mobile)
+    3. #page-home         - homepage content
+    4. #page-charter      - "Our Charter" page
+    5. #page-programs     - "What We Do" page
+    6. #page-personnel    - "Join Us" page
+    7. #page-stewardship  - donations page
+    8. #page-portal       - NEW: member sign up / log in (auto-generated email+password)
+    9. #page-messages     - NEW: member-to-member messaging
+   10. Big <script> at the bottom - all the page's interactive behavior
+
+  The NEW member portal + messaging features talk to a separate backend server
+  (in the /backend folder). That backend is NOT part of this HTML file and
+  must be deployed separately - see README.md at the project root for details.
+  ===========================================================================
+-->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Praise and Progress Faith Charity Foundation</title>
+    <!-- Premium Google Fonts Integration -->
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,800;1,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="shortcut icon" href="Logo.png" type="image/x-icon">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        emerald: {
+                            700: '#064e3b',
+                            800: '#065f46',
+                            900: '#022c22',
+                        },
+                        amber: {
+                            400: '#fbbf24',
+                            500: '#f59e0b',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body { font-family: 'Plus Jakarta Sans', sans-serif; }
+        .serif-heading { font-family: 'Playfair Display', serif; }
+        .hide-scrollbar::-webkit-scrollbar { display: none; }
+        .hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+        html { scroll-behavior: smooth; }
+        
+        .page-view { display: none; }
+        .page-view.active-page { display: block; animation: fadeIn 0.5s ease-out; }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="bg-stone-50 text-stone-800 leading-relaxed overflow-x-hidden">
+
+    <!-- TOP ANNOUNCEMENT TICKER -->
+    <div class="bg-emerald-900 text-amber-400 text-xs py-3 text-center font-bold uppercase tracking-wider px-4">
+        Praise & Progress Faith Charity Foundation • Empowering Communities, Advancing Justice & Nurturing Hope Across Nigeria
+    </div>
+
+    <!-- MAIN STICKY NAVIGATION BAR -->
+    <nav class="sticky top-0 z-50 bg-white/95 backdrop-blur shadow-md border-b border-stone-200 px-4 sm:px-6 py-6 sm:py-8">
+        <div class="max-w-7xl mx-auto flex justify-between items-center">
+            
+            <!-- BRAND IDENTITY LOGO -->
+            <div class="flex items-center gap-4 cursor-pointer" onclick="navigateTo('home')">
+                <!-- LOGO IMAGE CONTAINER -->
+                <img src="Logo.png" alt="Praise & Progress Logo" class="w-20 h-20 sm:w-24 sm:h-24 object-contain rounded-xl shadow-md shadow-emerald-800/10">
+                <div>
+                    <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-emerald-900 leading-none">Praise & Progress</h1>
+                    <p class="text-xs sm:text-sm font-bold uppercase tracking-widest text-amber-500 mt-2">Faith Charity Foundation</p>
+                    <p class="text-[11px] sm:text-xs font-bold text-emerald-700 mt-1 tracking-wider">Reg No: <span class="font-extrabold">8132877</span></p>
+                </div>
+            </div>
+            
+            <!-- PC NAVIGATION LINKS -->
+            <div class="hidden md:flex items-center gap-6 lg:gap-8 font-semibold text-sm text-stone-600">
+                <button onclick="navigateTo('home')" class="nav-link hover:text-emerald-800 transition-colors">Home</button>
+                <button onclick="navigateTo('charter')" class="nav-link hover:text-emerald-800 transition-colors">Our Charter</button>
+                <button onclick="navigateTo('programs')" class="nav-link hover:text-emerald-800 transition-colors">What We Do</button>
+                <button onclick="navigateTo('personnel')" class="nav-link hover:text-emerald-800 transition-colors">Join Us</button>
+                <!-- NEW: takes members to sign up / log in with their auto-generated account -->
+                <button onclick="navigateTo('portal')" class="nav-link hover:text-emerald-800 transition-colors">Member Portal</button>
+                <button onclick="navigateTo('stewardship')" class="bg-emerald-800 text-white px-5 py-2.5 rounded-full font-bold hover:bg-emerald-700 shadow-md shadow-emerald-800/10 transition-all">Support Our Cause</button>
+                <!-- Member login link (new feature): sends visitors to the separate login.html page -->
+                <a href="login.html" class="nav-link hover:text-emerald-800 transition-colors">Member Login</a>
+            </div>
+
+            <!-- MOBILE MENU TRIGGER -->
+            <button onclick="toggleMobileMenu()" class="md:hidden text-stone-700 p-1 focus:outline-none" aria-label="Toggle Menu">
+                <i data-lucide="menu" class="w-6 h-6"></i>
+            </button>
+        </div>
+
+        <!-- MOBILE DROPDOWN SCREEN -->
+        <div id="mobile-menu" class="hidden md:hidden mt-4 pt-4 border-t border-stone-100 flex flex-col gap-2 font-semibold text-stone-700">
+            <button onclick="handleMobileNav('home')" class="text-left py-2.5 px-2 rounded-xl hover:bg-stone-50 hover:text-emerald-800 transition-colors">Home</button>
+            <button onclick="handleMobileNav('charter')" class="text-left py-2.5 px-2 rounded-xl hover:bg-stone-50 hover:text-emerald-800 transition-colors">Our Charter</button>
+            <button onclick="handleMobileNav('programs')" class="text-left py-2.5 px-2 rounded-xl hover:bg-stone-50 hover:text-emerald-800 transition-colors">What We Do</button>
+            <button onclick="handleMobileNav('personnel')" class="text-left py-2.5 px-2 rounded-xl hover:bg-stone-50 hover:text-emerald-800 transition-colors">Join Us</button>
+            <button onclick="handleMobileNav('portal')" class="text-left py-2.5 px-2 rounded-xl hover:bg-stone-50 hover:text-emerald-800 transition-colors">Member Portal</button>
+            <button onclick="handleMobileNav('stewardship')" class="text-center bg-emerald-800 text-white py-3 rounded-xl mt-2 font-bold shadow-md shadow-emerald-800/10">Support Our Cause</button>
+            <!-- Member login link (new feature): sends visitors to the separate login.html page -->
+            <a href="login.html" class="text-left py-2.5 px-2 rounded-xl hover:bg-stone-50 hover:text-emerald-800 transition-colors">Member Login</a>
+        </div>
+    </nav>
+
+    <!-- =================================================== -->
+    <!-- PAGE 1: HOME PAGE LAYOUT                            -->
+    <!-- =================================================== -->
+    <main id="page-home" class="page-view active-page">
+        <!-- Scroll Section 1: Hero Segment -->
+        <header class="py-12 md:py-20 lg:py-28 px-4 sm:px-6 max-w-7xl mx-auto grid lg:grid-cols-2 gap-12 items-center min-h-[80vh]">
+            <div class="space-y-6 md:space-y-8 text-center lg:text-left">
+                <div class="inline-flex items-center gap-2 bg-emerald-50 text-emerald-800 px-4 py-2 rounded-full font-bold text-xs uppercase tracking-wide">
+                    <i data-lucide="heart" class="w-4 h-4 fill-emerald-800"></i> Standing as Defender of the Defenceless
+                </div>
+                <h2 class="text-4xl sm:text-5xl md:text-6xl font-extrabold text-stone-900 leading-[1.1] tracking-tight serif-heading">
+                    <span id="hero-action-text" class="transition-opacity duration-500 text-emerald-800">Changing the world</span><br>
+                    <span>through authentic love.</span>
+                </h2>
+                <p class="text-base sm:text-lg text-stone-600 font-medium max-w-xl mx-auto lg:mx-0">
+                    Praise and Progress Faith Charity Foundation is a committed humanitarian organization focused on direct community defense, rural rehabilitation, and urgent material care pipelines for families facing economic hardship.
+                </p>
+                <div class="flex flex-wrap justify-center lg:justify-start gap-4">
+                    <button onclick="navigateTo('programs')" class="w-full sm:w-auto bg-emerald-800 text-white px-8 py-4 rounded-xl font-bold shadow-lg shadow-emerald-800/20 hover:bg-emerald-700 transition-all">Explore Actions</button>
+                    <button onclick="navigateTo('stewardship')" class="w-full sm:w-auto bg-white border border-stone-300 text-stone-700 px-8 py-4 rounded-xl font-bold hover:bg-stone-50 transition-all">Make a Contribution</button>
+                </div>
+            </div>
+            <div class="space-y-6 w-full max-w-2xl mx-auto lg:max-w-none">
+                <div class="w-full aspect-video bg-stone-900 rounded-2xl sm:rounded-3xl shadow-2xl shadow-emerald-900/10 relative overflow-hidden">
+                    <iframe class="absolute inset-0 w-full h-full" src="https://www.youtube.com/embed/VIDEO_ID" frameborder="0" allowfullscreen></iframe>
+                </div>
+                <!-- Dynamic Scripture Box -->
+                <div id="verse-container" class="bg-emerald-900 p-6 sm:p-8 rounded-2xl shadow-xl shadow-emerald-950/20 text-white min-h-[140px] flex flex-col justify-center relative overflow-hidden transition-all duration-500">
+                    <i data-lucide="quote" class="absolute -bottom-6 -right-6 w-32 h-32 opacity-5"></i>
+                    <p id="verse-text" class="text-base sm:text-lg serif-heading italic z-10">"..."</p>
+                    <p id="verse-ref" class="text-amber-400 text-xs font-bold uppercase mt-3 tracking-widest z-10"></p>
+                </div>
+            </div>
+        </header>
+
+        <!-- Scroll Section 2: Core Focus Areas -->
+        <section class="bg-white border-y border-stone-200 py-16 md:py-24 px-4 sm:px-6">
+            <div class="max-w-7xl mx-auto space-y-12 md:space-y-16">
+                <div class="text-center max-w-2xl mx-auto space-y-3">
+                    <p class="text-xs font-bold text-amber-500 uppercase tracking-widest">Foundational Objectives</p>
+                    <h3 class="text-3xl font-bold tracking-tight text-stone-900 serif-heading">Breaking Systems of Hardship</h3>
+                    <p class="text-stone-500 font-medium text-sm sm:text-base">We design straightforward execution programs to address structural, educational, and material challenges in vulnerable local zones.</p>
+                </div>
+                <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-6 md:gap-8">
+                    <div class="p-6 sm:p-8 bg-stone-50 rounded-2xl border border-stone-100 hover:shadow-xl hover:shadow-stone-200/50 transition-all"><div class="w-12 h-12 bg-emerald-50 rounded-xl flex items-center justify-center text-emerald-800 mb-6"><i data-lucide="clipboard-check" class="w-6 h-6"></i></div><h4 class="text-xl font-bold mb-2 text-stone-900">Field Audits</h4><p class="text-sm text-stone-600 font-medium">Documenting regional challenges through face-to-face evaluation cycles to track critical family care needs.</p></div>
+                    <div class="p-6 sm:p-8 bg-stone-50 rounded-2xl border border-stone-100 hover:shadow-xl hover:shadow-stone-200/50 transition-all"><div class="w-12 h-12 bg-emerald-50 rounded-xl flex items-center justify-center text-emerald-800 mb-6"><i data-lucide="truck" class="w-6 h-6"></i></div><h4 class="text-xl font-bold mb-2 text-stone-900">Direct Delivery</h4><p class="text-sm text-stone-600 font-medium">Bypassing excessive logistical chains to deliver capital, dry foods, and essential goods immediately.</p></div>
+                    <div class="p-6 sm:p-8 bg-stone-50 rounded-2xl border border-stone-100 hover:shadow-xl hover:shadow-stone-200/50 transition-all"><div class="w-12 h-12 bg-emerald-50 rounded-xl flex items-center justify-center text-emerald-800 mb-6"><i data-lucide="scale" class="w-6 h-6"></i></div><h4 class="text-xl font-bold mb-2 text-stone-900">Legal Advocacy</h4><p class="text-sm text-stone-600 font-medium">Deploying dedicated pro-bono attorneys to represent communities navigating basic tenancy and displacement rights.</p></div>
+                    <div class="p-6 sm:p-8 bg-stone-50 rounded-2xl border border-stone-100 hover:shadow-xl hover:shadow-stone-200/50 transition-all"><div class="w-12 h-12 bg-emerald-50 rounded-xl flex items-center justify-center text-emerald-800 mb-6"><i data-lucide="book-open" class="w-6 h-6"></i></div><h4 class="text-xl font-bold mb-2 text-stone-900">Education Hubs</h4><p class="text-sm text-stone-600 font-medium">Setting up structured study resources and centers to prepare regional candidates for key academic assessments.</p></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Scroll Section 3: Visual Field Trackers -->
+        <section class="py-16 md:py-24 bg-stone-100/60 overflow-hidden">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 mb-8 flex justify-between items-end">
+                <div class="space-y-2">
+                    <p class="text-xs font-bold text-emerald-800 uppercase tracking-wide">Recent Field Gallery</p>
+                    <h3 class="text-2xl sm:text-3xl font-bold text-stone-900 serif-heading">Our Ground Impact in Action</h3>
+                </div>
+                <span class="text-xs font-bold text-stone-400 flex items-center gap-2 shrink-0">Swipe / Scroll <i data-lucide="arrow-right" class="w-4 h-4"></i></span>
+            </div>
+            <div class="flex overflow-x-auto gap-6 px-4 sm:px-6 pb-8 hide-scrollbar snap-x snap-mandatory max-w-7xl mx-auto">
+                <div class="min-w-[280px] sm:min-w-[320px] h-[380px] sm:h-[440px] bg-stone-200 rounded-2xl snap-align-start overflow-hidden relative group shadow-md shadow-stone-300/40">
+                    <img src="5.jpg" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" alt="Emergency Sustenance Distribution">
+                    <div class="absolute inset-0 bg-gradient-to-t from-emerald-950/80 via-transparent to-transparent flex items-end p-6">
+                        <p class="text-white text-sm font-bold">01 enpowerment programs.</p>
+                    </div>
+                </div>
+                <div class="min-w-[280px] sm:min-w-[320px] h-[380px] sm:h-[440px] bg-stone-200 rounded-2xl snap-align-start overflow-hidden relative group shadow-md shadow-stone-300/40">
+                    <img src="6.png" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" alt="Rural Learning Material Access">
+                    <div class="absolute inset-0 bg-gradient-to-t from-emerald-950/80 via-transparent to-transparent flex items-end p-6">
+                        <p class="text-white text-sm font-bold">02 / Rural Learning Material Access</p>
+                    </div>
+                </div>
+                <div class="min-w-[280px] sm:min-w-[320px] h-[380px] sm:h-[440px] bg-stone-200 rounded-2xl snap-align-start overflow-hidden relative group shadow-md shadow-stone-300/40">
+                    <img src="2.png" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" alt="Community Structural Upgrades">
+                    <div class="absolute inset-0 bg-gradient-to-t from-emerald-950/80 via-transparent to-transparent flex items-end p-6">
+                        <p class="text-white text-sm font-bold">03 / eye care for the community</p>
+                    </div>
+                </div>
+                <div class="min-w-[280px] sm:min-w-[320px] h-[380px] sm:h-[440px] bg-stone-200 rounded-2xl snap-align-start overflow-hidden relative group shadow-md shadow-stone-300/40">
+                    <img src="4.png" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" alt="Healthcare Delivery Outposts">
+                    <div class="absolute inset-0 bg-gradient-to-t from-emerald-950/80 via-transparent to-transparent flex items-end p-6">
+                        <p class="text-white text-sm font-bold">04 / Healthcare Delivery Outposts</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Scroll Section 4: Metrics and Coverage -->
+        <section class="bg-white py-16 md:py-24 px-4 sm:px-6 border-b border-stone-200">
+            <div class="max-w-7xl mx-auto grid lg:grid-cols-2 gap-12 lg:gap-16 items-center">
+                <div class="space-y-6">
+                    <h3 class="text-3xl font-bold text-stone-900 serif-heading">Geographic Scope & Direct Responsibility</h3>
+                    <p class="text-stone-600 font-medium">We perform complete field verification loops before deploying resources. Our localized operation centers help make sure your support transforms directly into measurable, transparent real-world relief.</p>
+                    <div class="space-y-4">
+                        <div class="p-4 bg-stone-50 border-l-4 border-emerald-700 rounded-r-xl font-semibold text-stone-700 text-sm">Ibadan Regional Outreach — Serving local municipal sectors directly from our head office.</div>
+                        <div class="p-4 bg-stone-50 border-l-4 border-amber-500 rounded-r-xl font-semibold text-stone-700 text-sm">Ogun Agrarian Initiatives — Providing tracking support for localized food smallholders.</div>
+                    </div>
+                </div>
+                <div class="bg-emerald-900 text-white p-6 sm:p-10 rounded-3xl shadow-xl shadow-emerald-950/20 space-y-8">
+                    <div>
+                        <span class="text-xs uppercase font-bold tracking-widest text-amber-400">Current Scope Metrics</span>
+                        <h4 class="text-2xl font-bold mt-2 serif-heading">2026 Core Delivery Goals</h4>
+                    </div>
+                    <div class="grid grid-cols-2 gap-6 pt-6 border-t border-emerald-800 text-center">
+                        <div><p class="text-3xl sm:text-4xl font-extrabold text-amber-400">14,000+</p><p class="text-xs font-medium text-stone-300 mt-1">Meals Disbursed</p></div>
+                        <div><p class="text-3xl sm:text-4xl font-extrabold text-amber-400">850+</p><p class="text-xs font-medium text-stone-300 mt-1">Legal Consultations</p></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Scroll Section 5: Mission Summary Callout -->
+        <section class="bg-stone-900 text-white py-16 md:py-24 px-4 sm:px-6 text-center">
+            <div class="max-w-3xl mx-auto space-y-6 md:space-y-8">
+                <h3 class="text-3xl sm:text-4xl font-bold serif-heading">Systemic Progress Requires Faithful Action</h3>
+                <p class="text-stone-400 max-w-2xl mx-auto font-medium text-sm sm:text-base">
+                    We focus on active structural changes instead of simple temporary patches. Praise & Progress develops scalable distribution networks, fields legal assistance, and funds long-term education options to substitute cycle reliance with actual community growth.
+                </p>
+                <button onclick="navigateTo('stewardship')" class="bg-amber-500 text-stone-950 px-6 sm:px-8 py-3.5 rounded-full font-bold hover:bg-amber-400 shadow-lg shadow-amber-500/10 transition-all text-xs sm:text-sm uppercase tracking-wider">Review Financial Integrity Report</button>
+            </div>
+        </section>
+    </main>
+
+    <!-- =================================================== -->
+    <!-- PAGE 2: NGO INSTITUTIONAL CHARTER                   -->
+    <!-- =================================================== -->
+    <main id="page-charter" class="page-view">
+        <section class="py-16 md:py-24 px-4 sm:px-6 max-w-5xl mx-auto text-center space-y-4">
+            <h1 class="text-4xl sm:text-5xl md:text-6xl font-extrabold text-stone-900 serif-heading">PRAISE AND PROGRESS</h1>
+            <h2 class="text-2xl sm:text-3xl font-bold text-emerald-900">FAITH CHARITY FOUNDATION</h2>
+            <div class="w-24 h-1 bg-amber-500 mx-auto mt-4 rounded-full"></div>
+            <p class="text-stone-600 font-medium text-base sm:text-lg max-w-3xl mx-auto pt-4">The Charter - Our Visions, Missions, and Foundational Services</p>
+        </section>
+
+        <!-- VISIONS SECTION -->
+        <section class="py-16 px-4 sm:px-6 max-w-5xl mx-auto">
+            <div class="space-y-8">
+                <div class="text-center max-w-2xl mx-auto mb-12">
+                    <h3 class="text-3xl sm:text-4xl font-bold text-emerald-900 serif-heading mb-2">OUR VISIONS</h3>
+                    <p class="text-stone-500 font-medium">Our aspirational goals that guide our foundational work</p>
+                </div>
+                
+                <div class="grid md:grid-cols-2 gap-6">
+                    <div class="bg-white p-6 sm:p-8 rounded-2xl shadow-md border-l-4 border-emerald-700">
+                        <div class="flex items-start gap-4">
+                            <span class="text-2xl font-bold text-emerald-800 mt-1">1.</span>
+                            <div>
+                                <h4 class="font-bold text-emerald-900 mb-2">Return Hope to the Hopeless</h4>
+                                <p class="text-sm text-stone-600 font-medium">To return hope to those who have lost hope or never had hope at all—Widows, Orphans, Needy, and Poor families.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bg-white p-6 sm:p-8 rounded-2xl shadow-md border-l-4 border-emerald-700">
+                        <div class="flex items-start gap-4">
+                            <span class="text-2xl font-bold text-emerald-800 mt-1">2.</span>
+                            <div>
+                                <h4 class="font-bold text-emerald-900 mb-2">Defend the Defenseless</h4>
+                                <p class="text-sm text-stone-600 font-medium">To defend those who are defenseless and have been cheated, maltreated, or robbed of their rights—Widows, Orphans, and Needy families.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bg-white p-6 sm:p-8 rounded-2xl shadow-md border-l-4 border-emerald-700">
+                        <div class="flex items-start gap-4">
+                            <span class="text-2xl font-bold text-emerald-800 mt-1">3.</span>
+                            <div>
+                                <h4 class="font-bold text-emerald-900 mb-2">Provide Material Assistance</h4>
+                                <p class="text-sm text-stone-600 font-medium">To provide assistance for those in NEED—Finances, Materials, Foods, Shelter, and other essential provisions.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bg-white p-6 sm:p-8 rounded-2xl shadow-md border-l-4 border-emerald-700">
+                        <div class="flex items-start gap-4">
+                            <span class="text-2xl font-bold text-emerald-800 mt-1">4.</span>
+                            <div>
+                                <h4 class="font-bold text-emerald-900 mb-2">Unlock Human Potential</h4>
+                                <p class="text-sm text-stone-600 font-medium">To bring out and make the best of people who want to be SOMEBODY or SOMETHING—providing training in skills of their choice to help achieve their GOALS and FULFILL THEIR DESTINY.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bg-white p-6 sm:p-8 rounded-2xl shadow-md border-l-4 border-emerald-700 md:col-span-2">
+                        <div class="flex items-start gap-4">
+                            <span class="text-2xl font-bold text-emerald-800 mt-1">5.</span>
+                            <div>
+                                <h4 class="font-bold text-emerald-900 mb-2">Care for Special Populations</h4>
+                                <p class="text-sm text-stone-600 font-medium">To care for special people such as those with disabilities or those experiencing mental health challenges, including pregnant women and mothers with newborns in vulnerable situations.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- MISSIONS SECTION -->
+        <section class="py-16 px-4 sm:px-6 max-w-5xl mx-auto bg-stone-50 rounded-3xl">
+            <div class="space-y-8">
+                <div class="text-center max-w-2xl mx-auto mb-12">
+                    <h3 class="text-3xl sm:text-4xl font-bold text-emerald-900 serif-heading mb-2">OUR MISSIONS</h3>
+                    <p class="text-stone-500 font-medium">How we operationalize our vision through direct action</p>
+                </div>
+                
+                <div class="grid gap-4 max-w-4xl mx-auto">
+                    <div class="bg-white p-5 sm:p-6 rounded-xl shadow-sm border-l-4 border-amber-500">
+                        <p class="text-sm font-medium text-stone-700"><span class="font-bold text-emerald-800">Mission 1:</span> Ensure all Widows, Orphans have the basic things that make LIFE smooth—Food, Clothing, Shelter, and all essentials that a normal human being needs.</p>
+                    </div>
+
+                    <div class="bg-white p-5 sm:p-6 rounded-xl shadow-sm border-l-4 border-amber-500">
+                        <p class="text-sm font-medium text-stone-700"><span class="font-bold text-emerald-800">Mission 2:</span> Give financial assistance to Widows, Orphans, and Needy where required or when conditions dictate necessity.</p>
+                    </div>
+
+                    <div class="bg-white p-5 sm:p-6 rounded-xl shadow-sm border-l-4 border-amber-500">
+                        <p class="text-sm font-medium text-stone-700"><span class="font-bold text-emerald-800">Mission 3:</span> Render LEGAL assistance to Widows, Orphans, and Needy when or where it is necessary or conditions dictate.</p>
+                    </div>
+
+                    <div class="bg-white p-5 sm:p-6 rounded-xl shadow-sm border-l-4 border-amber-500">
+                        <p class="text-sm font-medium text-stone-700"><span class="font-bold text-emerald-800">Mission 4:</span> Protect and defend Widows from demonic customs and harmful traditions from husband's family, relatives, and village practices.</p>
+                    </div>
+
+                    <div class="bg-white p-5 sm:p-6 rounded-xl shadow-sm border-l-4 border-amber-500">
+                        <p class="text-sm font-medium text-stone-700"><span class="font-bold text-emerald-800">Mission 5:</span> Help Widows, Orphans, Poor, and Needy RECOVER properties that BELONG to them from oppressors who may be more powerful than them.</p>
+                    </div>
+
+                    <div class="bg-white p-5 sm:p-6 rounded-xl shadow-sm border-l-4 border-amber-500">
+                        <p class="text-sm font-medium text-stone-700"><span class="font-bold text-emerald-800">Mission 6:</span> Build STRONG HOPE for Widows, Orphans, Poor, and Needy who face despair.</p>
+                    </div>
+
+                    <div class="bg-white p-5 sm:p-6 rounded-xl shadow-sm border-l-4 border-amber-500">
+                        <p class="text-sm font-medium text-stone-700"><span class="font-bold text-emerald-800">Mission 7:</span> No Religion, No Tribalism, No Ethnicity, No Politics—As far as Widows, Orphans, Needy, or Poor come to our Foundation weeping or sorrowful, they MUST SMILE and REJOICE, blessed by ALMIGHTY GOD who OWNS the Foundation.</p>
+                    </div>
+
+                    <div class="bg-white p-5 sm:p-6 rounded-xl shadow-sm border-l-4 border-amber-500">
+                        <p class="text-sm font-medium text-stone-700"><span class="font-bold text-emerald-800">Mission 8:</span> Take special care of the Disabled by proving what makes them useful for themselves and their families, without being a BURDEN to their families and SOCIETY.</p>
+                    </div>
+
+                    <div class="bg-white p-5 sm:p-6 rounded-xl shadow-sm border-l-4 border-amber-500">
+                        <p class="text-sm font-medium text-stone-700"><span class="font-bold text-emerald-800">Mission 9:</span> Take responsibility for women with mental health challenges DURING PREGNANCY and AFTER DELIVERY, if possible, collect the baby after delivery for proper care.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- FOUNDATION MAJOR SERVICES SECTION -->
+        <section class="py-16 px-4 sm:px-6 max-w-5xl mx-auto">
+            <div class="space-y-8">
+                <div class="text-center max-w-2xl mx-auto mb-12">
+                    <h3 class="text-3xl sm:text-4xl font-bold text-emerald-900 serif-heading mb-2">FOUNDATION MAJOR SERVICES</h3>
+                    <p class="text-stone-500 font-medium">What we deliver to those we serve</p>
+                </div>
+                
+                <div class="grid gap-6">
+                    <div class="bg-gradient-to-r from-emerald-50 to-white p-6 sm:p-8 rounded-2xl shadow-md border border-emerald-100">
+                        <div class="flex items-start gap-4">
+                            <i data-lucide="home" class="w-6 h-6 text-emerald-800 flex-shrink-0 mt-1"></i>
+                            <div>
+                                <h4 class="font-bold text-emerald-900 mb-2 text-lg">Safe Housing for Vulnerable Families</h4>
+                                <p class="text-sm text-stone-600 font-medium">Providing homes for homeless Widows and their immediate families during their difficult times, protecting them from harmful in-laws and offering care until they can stand again on their feet.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bg-gradient-to-r from-emerald-50 to-white p-6 sm:p-8 rounded-2xl shadow-md border border-emerald-100">
+                        <div class="flex items-start gap-4">
+                            <i data-lucide="users" class="w-6 h-6 text-emerald-800 flex-shrink-0 mt-1"></i>
+                            <div>
+                                <h4 class="font-bold text-emerald-900 mb-2 text-lg">Shelter for Orphans and Displaced Children</h4>
+                                <p class="text-sm text-stone-600 font-medium">Providing accommodation for orphans and children thrown out of their homes due to broken homes, including those sleeping under bridges and at motor parks.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bg-gradient-to-r from-emerald-50 to-white p-6 sm:p-8 rounded-2xl shadow-md border border-emerald-100">
+                        <div class="flex items-start gap-4">
+                            <i data-lucide="briefcase" class="w-6 h-6 text-emerald-800 flex-shrink-0 mt-1"></i>
+                            <div>
+                                <h4 class="font-bold text-emerald-900 mb-2 text-lg">Skills Training and Business Support</h4>
+                                <p class="text-sm text-stone-600 font-medium">Helping Widows acquire skills of their choice and establishing business outfits. Providing apprenticeship training for children with tools purchased after graduation to make them independent.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bg-gradient-to-r from-emerald-50 to-white p-6 sm:p-8 rounded-2xl shadow-md border border-emerald-100">
+                        <div class="flex items-start gap-4">
+                            <i data-lucide="book-open" class="w-6 h-6 text-emerald-800 flex-shrink-0 mt-1"></i>
+                            <div>
+                                <h4 class="font-bold text-emerald-900 mb-2 text-lg">Vocational and Educational Programs</h4>
+                                <p class="text-sm text-stone-600 font-medium">Providing vocational training and academic support. Sponsoring brilliant students to attend higher levels of education. Providing tools to trained individuals to help them stand on their feet.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bg-gradient-to-r from-emerald-50 to-white p-6 sm:p-8 rounded-2xl shadow-md border border-emerald-100">
+                        <div class="flex items-start gap-4">
+                            <i data-lucide="utensils" class="w-6 h-6 text-emerald-800 flex-shrink-0 mt-1"></i>
+                            <div>
+                                <h4 class="font-bold text-emerald-900 mb-2 text-lg">Essential Material Provisions</h4>
+                                <p class="text-sm text-stone-600 font-medium">Providing Widows, Orphans, Vagabonds, Children, Needy, and Poor with the best things that make LIFE MEANINGFUL—Food, Clothing, Finances, and more—through ALMIGHTY GOD who owns the Foundation.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bg-gradient-to-r from-emerald-50 to-white p-6 sm:p-8 rounded-2xl shadow-md border border-emerald-100">
+                        <div class="flex items-start gap-4">
+                            <i data-lucide="heart" class="w-6 h-6 text-emerald-800 flex-shrink-0 mt-1"></i>
+                            <div>
+                                <h4 class="font-bold text-emerald-900 mb-2 text-lg">Special Care for Vulnerable Populations</h4>
+                                <p class="text-sm text-stone-600 font-medium">Providing special assistance to Disabled and Aged individuals through comprehensive care. Supporting women with mental health challenges during pregnancy and providing childcare after delivery.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- GRATITUDE AND BANK DETAILS SECTION -->
+        <section class="py-16 px-4 sm:px-6 max-w-5xl mx-auto bg-emerald-900 text-white rounded-3xl shadow-xl">
+            <div class="space-y-8 text-center">
+                <div>
+                    <h3 class="text-2xl sm:text-3xl font-bold serif-heading mb-4">Thank You for Your Support</h3>
+                    <p class="text-amber-400 font-medium mb-6 max-w-2xl mx-auto">
+                        Your contribution and partnership help us fulfill this sacred mission. Almighty God will reward you and prosper you and your families abundantly.
+                    </p>
+                </div>
+
+                <div class="border-t border-emerald-700 pt-8">
+                    <h4 class="text-lg font-bold text-amber-400 mb-6">MAKE YOUR CONTRIBUTION VIA</h4>
+                    <div class="grid md:grid-cols-2 gap-6 max-w-2xl mx-auto text-left">
+                        <div class="bg-emerald-950/50 p-6 rounded-xl border border-emerald-700">
+                            <p class="font-bold text-amber-400 text-sm mb-3">BANK 1</p>
+                            <p class="text-xs text-stone-300 font-semibold mb-1">Bank: <span class="text-white">Fidelity Bank Plc</span></p>
+                            <p class="text-xs text-stone-300 font-semibold mb-1">Name: <span class="text-white">Praise and Progress Faith Charity Foundation</span></p>
+                            <p class="text-xs text-stone-300 font-semibold">Account: <span class="text-white font-bold text-sm">5601400553</span></p>
+                        </div>
+                        <div class="bg-emerald-950/50 p-6 rounded-xl border border-emerald-700">
+                            <p class="font-bold text-amber-400 text-sm mb-3">BANK 2</p>
+                            <p class="text-xs text-stone-300 font-semibold mb-1">Bank: <span class="text-white">Jaiz Bank</span></p>
+                            <p class="text-xs text-stone-300 font-semibold mb-1">Name: <span class="text-white">Praise and Progress Faith Charity Foundation</span></p>
+                            <p class="text-xs text-stone-300 font-semibold">Account: <span class="text-white font-bold text-sm">0019995137</span></p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="py-16 bg-white border-t border-stone-150 text-center px-4 sm:px-6">
+            <h3 class="text-xl font-bold text-stone-900 serif-heading mb-2">Our Commitment to Excellence</h3>
+            <p class="text-stone-500 font-medium text-sm max-w-md mx-auto">This charter represents our sacred commitment to return hope, defend the vulnerable, and build a better future for all those we serve.</p>
+            <div class="mt-8 flex justify-center gap-12 text-left text-xs font-semibold text-stone-400">
+                <div><p class="uppercase tracking-wider">REGISTRATION NO.</p><p class="text-sm font-bold text-stone-800 mt-1">8132877</p></div>
+                <div><p class="uppercase tracking-wider">ORGANIZATION</p><p class="text-sm font-bold text-stone-800 mt-1">Faith-Based NGO</p></div>
+            </div>
+        </section>
+    </main>
+
+    <!-- =================================================== -->
+    <!-- PAGE 3: OPERATIONAL PROGRAMS MATRIX                 -->
+    <!-- =================================================== -->
+    <main id="page-programs" class="page-view">
+        <section class="py-16 md:py-24 px-4 sm:px-6 max-w-7xl mx-auto space-y-4">
+            <p class="text-xs font-bold text-emerald-800 uppercase tracking-widest">Active Deployment Pipelines</p>
+            <h2 class="text-3xl sm:text-4xl md:text-5xl font-bold text-stone-900 serif-heading">Our Strategic Program Portfolio</h2>
+            <p class="text-stone-500 font-medium text-base sm:text-lg max-w-xl">We construct practical, localized programs designed around active community improvement goals.</p>
+        </section>
+
+        <section class="pb-6 px-4 sm:px-6 max-w-7xl mx-auto">
+            <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-6 md:gap-8">
+                <div class="bg-white p-6 sm:p-8 rounded-2xl shadow-md border border-stone-100 space-y-4 flex flex-col justify-between">
+                    <div>
+                        <span class="text-xs font-bold text-amber-500 uppercase tracking-wide block mb-1">Legal Protection</span>
+                        <h3 class="text-xl sm:text-2xl font-bold text-stone-900 serif-heading border-b border-stone-100 pb-3">Pro-Bono Pipeline</h3>
+                        <p class="text-stone-600 text-sm font-medium mt-3">Offering legal assistance to smallholders and families addressing property or tenancy overreach, ensuring access to fair judicial review.</p>
+                    </div>
+                    <span class="inline-block bg-stone-50 text-stone-500 rounded-lg px-3 py-2 text-xs font-mono w-full">Status: Active Deployment</span>
+                </div>
+                <div class="bg-white p-6 sm:p-8 rounded-2xl shadow-md border border-stone-100 space-y-4 flex flex-col justify-between">
+                    <div>
+                        <span class="text-xs font-bold text-amber-500 uppercase tracking-wide block mb-1">Infrastructure</span>
+                        <h3 class="text-xl sm:text-2xl font-bold text-stone-900 serif-heading border-b border-stone-100 pb-3">Rural Power Hubs</h3>
+                        <p class="text-stone-600 text-sm font-medium mt-3">Installing high-durability solar lighting and compact clean water access facilities in areas experiencing significant public utility deficits.</p>
+                    </div>
+                    <span class="inline-block bg-emerald-50 text-emerald-700 rounded-lg px-3 py-2 text-xs font-mono w-full">Status: 14 Facilities Completed</span>
+                </div>
+                <div class="bg-white p-6 sm:p-8 rounded-2xl shadow-md border border-stone-100 space-y-4 flex flex-col justify-between">
+                    <div>
+                        <span class="text-xs font-bold text-amber-500 uppercase tracking-wide block mb-1">Education Support</span>
+                        <h3 class="text-xl sm:text-2xl font-bold text-stone-900 serif-heading border-b border-stone-100 pb-3">Syllabus Upgrades</h3>
+                        <p class="text-stone-600 text-sm font-medium mt-3">Distributing current textbooks and operating weekend exam prep tracks to help candidates clear structural school milestones smoothly.</p>
+                    </div>
+                    <span class="inline-block bg-stone-50 text-stone-500 rounded-lg px-3 py-2 text-xs font-mono w-full">Status: 420+ Scholars Supported</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- Dynamic WhatsApp Action Callout Row -->
+        <section class="py-6 px-4 sm:px-6 max-w-7xl mx-auto">
+            <div class="bg-emerald-800 text-white p-6 sm:p-8 rounded-2xl shadow-md flex flex-col sm:flex-row justify-between items-center gap-4 text-center sm:text-left">
+                <div>
+                    <h4 class="font-bold text-lg">Have direct operational observations to share?</h4>
+                    <p class="text-xs text-stone-200 mt-1">Connect instantly with our branch verification team line via text response protocols.</p>
+                </div>
+                <button onclick="launchWhatsAppSupport('Enquiry regarding community field programs.')" class="bg-amber-500 text-stone-950 px-5 py-3 rounded-xl text-xs font-bold uppercase tracking-wider flex items-center gap-2 hover:bg-amber-400 transition-colors shrink-0">
+                    <i data-lucide="message-square" class="w-4 h-4"></i> Message on WhatsApp
+                </button>
+            </div>
+        </section>
+
+        <section class="py-6 px-4 sm:px-6 max-w-7xl mx-auto">
+            <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-6 md:gap-8">
+                <div class="bg-white p-6 sm:p-8 rounded-2xl shadow-md border border-stone-100 space-y-4 flex flex-col justify-between">
+                    <div>
+                        <span class="text-xs font-bold text-amber-500 uppercase tracking-wide block mb-1">Primary Care</span>
+                        <h3 class="text-xl sm:text-2xl font-bold text-stone-900 serif-heading border-b border-stone-100 pb-3">Mobile Health Liners</h3>
+                        <p class="text-stone-600 text-sm font-medium mt-3">Organizing regular visiting medical teams to offer general health checkups, essential diagnostic assistance, and basic prescriptions.</p>
+                    </div>
+                    <span class="inline-block bg-stone-50 text-stone-500 rounded-lg px-3 py-2 text-xs font-mono w-full">Status: Routine Monthly Runs</span>
+                </div>
+                <div class="bg-white p-6 sm:p-8 rounded-2xl shadow-md border border-stone-100 space-y-4 flex flex-col justify-between">
+                    <div>
+                        <span class="text-xs font-bold text-amber-500 uppercase tracking-wide block mb-1">Material Support</span>
+                        <h3 class="text-xl sm:text-2xl font-bold text-stone-900 serif-heading border-b border-stone-100 pb-3">Sustenance Parcels</h3>
+                        <p class="text-stone-600 text-sm font-medium mt-3">Arranging direct supply drop schedules to assist families managing sudden transitions or substantial localized economic pressures.</p>
+                    </div>
+                    <span class="inline-block bg-emerald-50 text-emerald-700 rounded-lg px-3 py-2 text-xs font-mono w-full">Status: 12,000+ Packs Delivered</span>
+                </div>
+                <div class="bg-white p-6 sm:p-8 rounded-2xl shadow-md border border-stone-100 space-y-4 flex flex-col justify-between">
+                    <div>
+                        <span class="text-xs font-bold text-amber-500 uppercase tracking-wide block mb-1">Socioeconomic Grants</span>
+                        <h3 class="text-xl sm:text-2xl font-bold text-stone-900 serif-heading border-b border-stone-100 pb-3">Micro-Asset Funding</h3>
+                        <p class="text-stone-600 text-sm font-medium mt-3">Providing small-scale trade materials, sewing machinery, and artisan tools to encourage localized, independent income channels.</p>
+                    </div>
+                    <span class="inline-block bg-stone-50 text-stone-500 rounded-lg px-3 py-2 text-xs font-mono w-full">Status: 85 Artisans Onboarded</span>
+                </div>
+            </div>
+        </section>
+
+        <section class="py-16 bg-white border-y border-stone-200 px-4 sm:px-6">
+            <div class="max-w-4xl mx-auto space-y-8">
+                <h3 class="text-2xl sm:text-3xl font-bold text-stone-900 serif-heading text-center">Recent Program Actions</h3>
+                <div class="space-y-6">
+                    <div class="p-6 bg-stone-50 rounded-2xl border border-stone-100 flex flex-col md:flex-row justify-between items-start md:items-center gap-6">
+                        <div><span class="bg-emerald-800 text-white text-xs font-mono px-2.5 py-1 rounded-md font-bold">Q1 2026</span><h4 class="text-xl font-bold text-stone-900 mt-2">Ibadan Outpost Expansion</h4></div>
+                        <p class="text-sm text-stone-600 font-medium max-w-md">Opened an active community care center featuring legal advice spaces and a library near our head office, facilitating study support for 150 area candidates.</p>
+                    </div>
+                    <div class="p-6 bg-stone-50 rounded-2xl border border-stone-100 flex flex-col md:flex-row justify-between items-start md:items-center gap-6">
+                        <div><span class="bg-emerald-800 text-white text-xs font-mono px-2.5 py-1 rounded-md font-bold">Q2 2026</span><h4 class="text-xl font-bold text-stone-900 mt-2">Ogun Solar Project</h4></div>
+                        <p class="text-sm text-stone-600 font-medium max-w-md">Successfully deployed 8 multi-point community solar power grids to supply reliable public neighborhood illumination for student reading hours.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="py-16 bg-stone-50 text-center px-4 sm:px-6">
+            <div class="max-w-3xl mx-auto space-y-6">
+                <h3 class="text-2xl sm:text-3xl font-bold text-stone-900 serif-heading">Expanding Our Service Footprint</h3>
+                <p class="text-stone-600 font-medium text-sm sm:text-base max-w-xl mx-auto">Our roadmap aims to connect regional community centers with active tracking channels, matching resources cleanly against direct relief results.</p>
+            </div>
+        </section>
+    </main>
+
+    <!-- =================================================== -->
+    <!-- PAGE 4: FIELD PERSONNEL & ENLISTMENT                 -->
+    <!-- =================================================== -->
+    <main id="page-personnel" class="page-view">
+        <section class="py-16 md:py-24 px-4 sm:px-6 max-w-7xl mx-auto grid lg:grid-cols-2 gap-12 lg:gap-16 items-center">
+            <div class="space-y-6 text-center lg:text-left">
+                <p class="text-xs font-bold text-emerald-800 uppercase tracking-widest">Enlist in Our Mission</p>
+                <h2 class="text-3xl sm:text-4xl md:text-5xl font-bold text-stone-900 serif-heading">Join the Active Field Force</h2>
+                <p class="text-stone-600 font-medium text-base sm:text-lg max-w-xl mx-auto lg:mx-0">We welcome organized support from professionals and advocates on the ground—including attorneys, primary health workers, or student volunteers looking to coordinate local support actions.</p>
+            </div>
+            <div class="bg-white p-6 sm:p-8 md:p-10 rounded-3xl shadow-xl shadow-stone-200/80 border border-stone-100 w-full max-w-md mx-auto lg:max-w-none">
+                <h3 class="text-xl sm:text-2xl font-bold text-stone-900 serif-heading border-b border-stone-100 pb-4 mb-6">Volunteer Form</h3>
+                <form class="space-y-4" onsubmit="event.preventDefault(); handleVolunteerSubmission();">
+                    <div>
+                        <label class="text-xs font-bold text-stone-500 uppercase block mb-1">Full Identity Name</label>
+                        <input type="text" id="volunteer-name" placeholder="John Doe" class="w-full p-3.5 bg-stone-50 border border-stone-200 rounded-xl text-sm font-medium outline-none focus:border-emerald-700 focus:bg-white transition-all" required>
+                    </div>
+                    <div>
+                        <label class="text-xs font-bold text-stone-500 uppercase block mb-1">Secure Contact Email Address</label>
+                        <input type="email" id="volunteer-email" placeholder="john@example.com" class="w-full p-3.5 bg-stone-50 border border-stone-200 rounded-xl text-sm font-medium outline-none focus:border-emerald-700 focus:bg-white transition-all" required>
+                    </div>
+                    <button type="submit" class="w-full py-4 bg-emerald-800 hover:bg-emerald-700 text-white rounded-xl font-bold text-sm tracking-wide shadow-lg shadow-emerald-800/10 transition-all mt-2">Submit Enrollment Details</button>
+                </form>
+            </div>
+        </section>
+
+        <section class="py-16 bg-white border-y border-stone-200 px-4 sm:px-6">
+            <div class="max-w-4xl mx-auto space-y-6">
+                <h3 class="text-2xl sm:text-3xl font-bold text-stone-900 serif-heading">Field Operation Guidelines</h3>
+                <p class="text-sm sm:text-base text-stone-600 font-medium leading-relaxed">
+                    All representatives adhere to a standard code to preserve communal safety and trust. Protocols require absolute neutrality regarding regional civic shifts, complete confidentiality for personal family details, and clear collaboration with central coordinators.
+                </p>
+                <div class="grid sm:grid-cols-3 gap-4 pt-4 text-xs font-bold text-stone-700 uppercase">
+                    <div class="flex items-center gap-2.5 p-3 bg-stone-50 rounded-xl border border-stone-100"><i data-lucide="check-circle" class="text-emerald-700 w-5 h-5 shrink-0"></i> Human Rights Focus</div>
+                    <div class="flex items-center gap-2.5 p-3 bg-stone-50 rounded-xl border border-stone-100"><i data-lucide="check-circle" class="text-emerald-700 w-5 h-5 shrink-0"></i> Accurate Supply Logging</div>
+                    <div class="flex items-center gap-2.5 p-3 bg-stone-50 rounded-xl border border-stone-100"><i data-lucide="check-circle" class="text-emerald-700 w-5 h-5 shrink-0"></i> Clear Branch Communication</div>
+                </div>
+            </div>
+        </section>
+
+        <section class="py-16 bg-stone-50 px-4 sm:px-6">
+            <div class="max-w-7xl mx-auto space-y-12">
+                <h3 class="text-2xl sm:text-3xl font-bold text-stone-900 serif-heading text-center">Active Service Support Segments</h3>
+                <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-6 md:gap-8">
+                    <div class="bg-white p-6 sm:p-7 rounded-2xl shadow-sm border border-stone-150/60"><h4 class="font-bold text-lg text-emerald-900 mb-2">Legal Support Panel</h4><p class="text-xs text-stone-600 font-medium">Attorneys managing documentation filing and community housing representation needs.</p></div>
+                    <div class="bg-white p-6 sm:p-7 rounded-2xl shadow-sm border border-stone-150/60"><h4 class="font-bold text-lg text-emerald-900 mb-2">Logistical Response Team</h4><p class="text-xs text-stone-600 font-medium">Coordinating direct material shipping, inventory checks, and neighborhood arrival verification routines.</p></div>
+                    <div class="bg-white p-6 sm:p-7 rounded-2xl shadow-sm border border-stone-150/60 sm:col-span-2 lg:col-span-1 max-w-md sm:mx-auto lg:max-w-none w-full"><h4 class="font-bold text-lg text-emerald-900 mb-2">Education Board</h4><p class="text-xs text-stone-600 font-medium">Managing weekly tutorial layouts, material handouts, and prep mentorship for student candidates.</p></div>
+                </div>
+            </div>
+        </section>
+
+        <section class="py-16 bg-white border-b border-stone-200 px-4 sm:px-6 text-center">
+            <div class="max-w-3xl mx-auto space-y-4">
+                <h3 class="text-2xl sm:text-3xl font-bold text-stone-900 serif-heading">Preparation & Orientation Framework</h3>
+                <p class="text-sm text-stone-600 font-medium max-w-xl mx-auto">Every volunteer completes a core orientation cycle addressing localized community settings, emergency guidelines, and safety practices before joining on-site missions.</p>
+            </div>
+        </section>
+
+        <section class="py-16 md:py-24 bg-stone-50 px-4 sm:px-6">
+            <div class="max-w-2xl mx-auto space-y-6">
+                <h3 class="text-2xl font-bold text-stone-900 serif-heading text-center mb-6">Frequently Asked Enlistment Questions</h3>
+                <div class="p-5 bg-white rounded-xl border border-stone-200/80 shadow-sm"><p class="font-bold text-sm text-emerald-900">What is the standard engagement timeframe?</p><p class="text-xs text-stone-600 font-medium mt-1.5">We request at least 4 hours weekly for urban setups or a 3-month cycle for regional operations.</p></div>
+                <div class="p-5 bg-white rounded-xl border border-stone-200/80 shadow-sm"><p class="font-bold text-sm text-emerald-900">Can I assist remotely?</p><p class="text-xs text-stone-600 font-medium mt-1.5">Yes, our data updates, legal research coordination, and inventory management occur across active digital networks.</p></div>
+            </div>
+        </section>
+    </main>
+
+    <!-- =================================================== -->
+    <!-- PAGE 5: FINANCIAL STEWARDSHIP MODULE                 -->
+    <!-- =================================================== -->
+    <main id="page-stewardship" class="page-view">
+        <section class="py-16 md:py-24 px-4 sm:px-6 max-w-4xl mx-auto text-center space-y-4">
+            <p class="text-xs font-bold text-emerald-800 uppercase tracking-widest">Financial Transparency & Stewardship</p>
+            <h2 class="text-3xl sm:text-4xl md:text-5xl font-bold text-stone-900 serif-heading">Direct Giving Channels</h2>
+            <p class="text-stone-500 font-medium text-base sm:text-lg max-w-xl mx-auto">Select a designated funding tier below to view our verified bank settlement channels and log contribution details:</p>
+        </section>
+
+        <section class="pb-16 px-4 sm:px-6 max-w-5xl mx-auto">
+            <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-6 text-left">
+                <div onclick="openDonationForm('5,000')" class="p-6 sm:p-8 bg-white rounded-2xl shadow-sm border border-stone-200 hover:border-emerald-700 cursor-pointer hover:shadow-xl transition-all group">
+                    <p class="text-3xl sm:text-4xl font-extrabold text-stone-900 group-hover:text-emerald-800 transition-colors">₦5,000</p>
+                    <p class="text-xs font-bold text-amber-500 uppercase tracking-wider mt-2">Care Kit Block</p>
+                    <p class="text-xs text-stone-500 font-medium mt-3">Helps secure basic diagnostic supplies or study tracking tools for one student.</p>
+                </div>
+                <div onclick="openDonationForm('50,000')" class="p-6 sm:p-8 bg-white rounded-2xl shadow-sm border border-stone-200 hover:border-emerald-700 cursor-pointer hover:shadow-xl transition-all group">
+                    <p class="text-3xl sm:text-4xl font-extrabold text-stone-900 group-hover:text-emerald-800 transition-colors">₦50,000</p>
+                    <p class="text-xs font-bold text-amber-500 uppercase tracking-wider mt-2">Learning Support Fund</p>
+                    <p class="text-xs text-stone-500 font-medium mt-3">Supports simple space renovations or the supply of essential learning books.</p>
+                </div>
+                <div onclick="openDonationForm('100,000')" class="p-6 sm:p-8 bg-white rounded-2xl shadow-sm border border-stone-200 hover:border-emerald-700 cursor-pointer hover:shadow-xl transition-all group">
+                    <p class="text-3xl sm:text-4xl font-extrabold text-stone-900 group-hover:text-emerald-800 transition-colors">₦100,000</p>
+                    <p class="text-xs font-bold text-amber-500 uppercase tracking-wider mt-2">Advocacy Support Resource</p>
+                    <p class="text-xs text-stone-500 font-medium mt-3">Contributes to documentation review needs protecting community tenancy rights.</p>
+                </div>
+                <div onclick="openDonationForm('500,000')" class="p-6 sm:p-8 bg-emerald-50 rounded-2xl shadow-sm border border-emerald-200/60 hover:border-emerald-700 cursor-pointer hover:shadow-xl transition-all">
+                    <p class="text-3xl sm:text-4xl font-extrabold text-emerald-900">₦500,000</p>
+                    <p class="text-xs font-bold text-emerald-700 uppercase tracking-wider mt-2">Regional Expansion Block</p>
+                    <p class="text-xs text-emerald-800/70 font-medium mt-3">Assists with general logistics coordination across outlying area centers.</p>
+                </div>
+                <div onclick="openDonationForm('1,000,000')" class="p-6 sm:p-8 bg-emerald-900 text-white rounded-2xl shadow-md cursor-pointer hover:bg-emerald-800 transition-all">
+                    <p class="text-3xl sm:text-4xl font-extrabold text-amber-400">₦1,000,000</p>
+                    <p class="text-xs font-bold text-stone-300 uppercase tracking-wider mt-2">Permanent Development Fund</p>
+                    <p class="text-xs text-stone-200/80 font-medium mt-3">Aids structural infrastructure security and continuous family assistance networks across active zones.</p>
+                </div>
+                <div onclick="openDonationForm('5,000,000')" class="p-6 sm:p-8 bg-emerald-950 text-white rounded-2xl shadow-lg cursor-pointer hover:bg-emerald-900 transition-all">
+                    <p class="text-3xl sm:text-4xl font-extrabold text-amber-300">₦5,000,000</p>
+                    <p class="text-xs font-bold text-stone-200 uppercase tracking-wider mt-2">Major Impact Initiative</p>
+                    <p class="text-xs text-stone-100/80 font-medium mt-3">Establishes comprehensive community centers and sustainable long-term support systems.</p>
+                </div>
+                <div onclick="openDonationForm('10,000,000')" class="p-6 sm:p-8 bg-stone-900 text-white rounded-2xl shadow-lg cursor-pointer hover:bg-stone-800 transition-all">
+                    <p class="text-3xl sm:text-4xl font-extrabold text-amber-300">₦10,000,000</p>
+                    <p class="text-xs font-bold text-stone-200 uppercase tracking-wider mt-2">Strategic Transformation Fund</p>
+                    <p class="text-xs text-stone-100/80 font-medium mt-3">Enables multi-region expansion and comprehensive infrastructure development nationwide.</p>
+                </div>
+            </div>
+        </section>
+
+        <section class="py-16 bg-white border-y border-stone-200 px-4 sm:px-6 text-center">
+            <div class="max-w-3xl mx-auto space-y-4">
+                <h3 class="text-2xl sm:text-3xl font-bold text-stone-900 serif-heading">Accountability & Resource Visibility</h3>
+                <p class="text-sm text-stone-600 font-medium leading-relaxed max-w-xl mx-auto">
+                    We emphasize careful transparency across all received and utilized allocations, logging all details through systematic verification chains to confirm funding matches real-world outcomes.
+                </p>
+            </div>
+        </section>
+
+        <section class="py-16 bg-stone-100/60 px-4 sm:px-6">
+            <div class="max-w-4xl mx-auto space-y-8">
+                <h3 class="text-2xl font-bold text-stone-900 serif-heading text-center">Resource Utilization Ratios</h3>
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-4 text-center">
+                    <div class="bg-white p-4 sm:p-5 rounded-xl border border-stone-150 shadow-sm"><p class="text-2xl sm:text-3xl font-extrabold text-emerald-800">60%</p><p class="text-[10px] sm:text-[11px] font-bold text-stone-500 uppercase mt-1">Field Delivery</p></div>
+                    <div class="bg-white p-4 sm:p-5 rounded-xl border border-stone-150 shadow-sm"><p class="text-2xl sm:text-3xl font-extrabold text-emerald-800">25%</p><p class="text-[10px] sm:text-[11px] font-bold text-stone-500 uppercase mt-1">Legal Asset</p></div>
+                    <div class="bg-white p-4 sm:p-5 rounded-xl border border-stone-150 shadow-sm"><p class="text-2xl sm:text-3xl font-extrabold text-emerald-800">10%</p><p class="text-[10px] sm:text-[11px] font-bold text-stone-500 uppercase mt-1">Study Hubs</p></div>
+                    <div class="bg-white p-4 sm:p-5 rounded-xl border border-stone-150 shadow-sm"><p class="text-2xl sm:text-3xl font-extrabold text-emerald-800">5%</p><p class="text-[10px] sm:text-[11px] font-bold text-stone-500 uppercase mt-1">Management</p></div>
+                </div>
+            </div>
+        </section>
+
+        <section class="py-16 md:py-24 bg-white text-center px-4 sm:px-6">
+            <div class="max-w-2xl mx-auto space-y-4">
+                <h3 class="text-2xl font-bold text-stone-900 serif-heading">Our Funding Stewardship Pledge</h3>
+                <p class="text-sm text-stone-500 font-medium max-w-md mx-auto">Every single resource is assigned thoughtfully to its designated objective, protecting organizational integrity and helping fulfill direct relief metrics.</p>
+            </div>
+        </section>
+    </main>
+
+    <!-- BANK TRANSFER MODAL COMPONENT -->
+    <div id="donation-modal" class="hidden fixed inset-0 bg-stone-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl w-full max-w-md p-6 sm:p-8 relative shadow-2xl">
+            <button onclick="closeDonationForm()" class="absolute top-5 right-5 text-stone-400 hover:text-stone-600 transition-colors">
+                <i data-lucide="x" class="w-5 h-5"></i>
+            </button>
+            
+            <div id="modal-step-transfer" class="space-y-6">
+                <div>
+                    <span class="text-xs font-bold text-emerald-800 uppercase tracking-wider block">Official Support Channel</span>
+                    <h3 class="text-xl sm:text-2xl font-bold text-stone-900 serif-heading mt-1">Target Allocation: ₦<span id="modal-amount-label">500,000,000,</span></h3>
+                </div>
+                
+                <div class="bg-stone-50 p-4 sm:p-5 rounded-2xl border border-stone-200 text-sm space-y-4">
+                    <p class="text-[11px] uppercase tracking-wide text-stone-400 font-bold">Direct Local Transfer Credentials</p>
+                    
+                    <div class="border-b border-stone-200 pb-4">
+                        <div class="mb-2"><span class="text-xs text-stone-400 font-medium">Bank Name:</span> <span class="block font-bold text-stone-800 text-sm sm:text-base">Fidelity Bank Plc</span></div>
+                        <div><span class="text-xs text-stone-400 font-medium">Account Number:</span> <span class="block font-bold text-emerald-800 text-lg sm:text-xl tracking-wider mt-0.5">5601400553</span></div>
+                        <div class="mt-2"><span class="text-xs text-stone-400 font-medium">Account Designation:</span> <span class="block font-bold text-stone-800">Praise and Progress Faith Charity Foundation</span></div>
+                    </div>
+
+                    <div>
+                        <div class="mb-2"><span class="text-xs text-stone-400 font-medium">Bank Name:</span> <span class="block font-bold text-stone-800 text-sm sm:text-base">Jaiz Bank</span></div>
+                        <div><span class="text-xs text-stone-400 font-medium">Account Number:</span> <span class="block font-bold text-emerald-800 text-lg sm:text-xl tracking-wider mt-0.5">0019995137</span></div>
+                        <div class="mt-2"><span class="text-xs text-stone-400 font-medium">Account Designation:</span> <span class="block font-bold text-stone-800">Praise and Progress Faith Charity Foundation</span></div>
+                    </div>
+                </div>
+
+                <div class="space-y-3">
+                    <p class="text-xs text-stone-500 font-medium">Following transfer completion, kindly provide your name or organization details below to register validation logs:</p>
+                    <input type="text" id="donor-name" placeholder="Your Name / Organization" class="w-full p-3.5 bg-stone-50 border border-stone-200 rounded-xl text-sm font-medium outline-none focus:border-emerald-700 focus:bg-white transition-all">
+                    <button onclick="submitDonationVerification()" class="w-full py-4 bg-emerald-800 hover:bg-emerald-700 text-white rounded-xl font-bold text-sm shadow-lg shadow-emerald-800/10 transition-all">Verify & Log Donation</button>
+                </div>
+            </div>
+
+            <div id="modal-step-appreciation" class="hidden text-center py-6 space-y-5">
+                <div class="w-14 h-14 bg-amber-100 rounded-full flex items-center justify-center mx-auto text-amber-600 shadow-sm">
+                    <i data-lucide="heart" class="w-6 h-6 fill-amber-600"></i>
+                </div>
+                <h3 class="text-2xl font-bold text-stone-900 serif-heading">With Sincere Appreciation</h3>
+                <p class="text-sm text-stone-600 font-medium max-w-xs mx-auto">
+                    Your details have been recorded for audit logging. Praise & Progress sincerely values your vital partnership in supporting vulnerable local families.
+                </p>
+                <button onclick="closeDonationForm()" class="px-6 py-2.5 bg-emerald-800 hover:bg-emerald-700 text-white rounded-full font-bold text-xs uppercase tracking-wide transition-colors">Return to Site</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- =================================================== -->
+    <!-- PAGE (NEW): MEMBER PORTAL - sign up / log in         -->
+    <!-- Generates a member their own login email + password  -->
+    <!-- and lets returning members log back in.               -->
+    <!-- =================================================== -->
+    <main id="page-portal" class="page-view py-16 md:py-24 px-4 sm:px-6 min-h-[70vh]">
+        <div class="max-w-md mx-auto space-y-8">
+            <div class="text-center space-y-2">
+                <p class="text-xs font-bold text-amber-500 uppercase tracking-widest">Member Portal</p>
+                <h2 class="text-3xl font-bold text-stone-900 serif-heading">Your Foundation Account</h2>
+                <p class="text-stone-500 text-sm font-medium">Create an account to get your own login and message other members.</p>
+            </div>
+
+            <!-- Toggle between "Create account" and "Log in" views -->
+            <div class="flex bg-stone-100 rounded-xl p-1">
+                <button id="portal-tab-signup" onclick="showPortalTab('signup')" class="flex-1 py-2.5 rounded-lg font-bold text-sm transition-all bg-white shadow-sm">Create Account</button>
+                <button id="portal-tab-login" onclick="showPortalTab('login')" class="flex-1 py-2.5 rounded-lg font-bold text-sm transition-all">Log In</button>
+            </div>
+
+            <!-- SIGN UP FORM: generates a brand-new email + password for the member -->
+            <div id="portal-signup-view" class="space-y-4">
+                <input id="signup-display-name" type="text" placeholder="Your full name" class="w-full border border-stone-300 rounded-xl px-4 py-3 font-medium focus:outline-none focus:ring-2 focus:ring-emerald-700">
+                <button onclick="handleSignup()" class="w-full bg-emerald-800 text-white py-3.5 rounded-xl font-bold hover:bg-emerald-700 transition-all">Generate My Account</button>
+                <p class="text-xs text-stone-400 text-center">We'll generate a unique email address and password for you. You'll only see the password once, so save it somewhere safe.</p>
+
+                <!-- Hidden until signup succeeds - shows the generated credentials -->
+                <div id="signup-result" class="hidden bg-emerald-50 border border-emerald-200 rounded-xl p-5 space-y-2">
+                    <p class="text-sm font-bold text-emerald-900">Your account was created! Save these now:</p>
+                    <p class="text-sm font-medium text-stone-700">Email: <span id="signup-result-email" class="font-bold"></span></p>
+                    <p class="text-sm font-medium text-stone-700">Password: <span id="signup-result-password" class="font-bold"></span></p>
+                </div>
+            </div>
+
+            <!-- LOG IN FORM: for members who already have a generated email + password -->
+            <div id="portal-login-view" class="space-y-4 hidden">
+                <input id="login-email" type="email" placeholder="Your generated email" class="w-full border border-stone-300 rounded-xl px-4 py-3 font-medium focus:outline-none focus:ring-2 focus:ring-emerald-700">
+                <input id="login-password" type="password" placeholder="Your password" class="w-full border border-stone-300 rounded-xl px-4 py-3 font-medium focus:outline-none focus:ring-2 focus:ring-emerald-700">
+                <button onclick="handleLogin()" class="w-full bg-emerald-800 text-white py-3.5 rounded-xl font-bold hover:bg-emerald-700 transition-all">Log In</button>
+            </div>
+
+            <!-- Shows any error message from the backend (wrong password, etc.) -->
+            <p id="portal-error" class="hidden text-center text-sm font-bold text-red-600"></p>
+
+            <!-- Shown once logged in, instead of the forms above -->
+            <div id="portal-logged-in-view" class="hidden text-center space-y-4">
+                <p class="text-stone-700 font-medium">Logged in as <span id="portal-logged-in-email" class="font-bold"></span></p>
+                <button onclick="navigateTo('messages')" class="w-full bg-emerald-800 text-white py-3.5 rounded-xl font-bold hover:bg-emerald-700 transition-all">Go to Messages</button>
+                <button onclick="handleLogout()" class="w-full border border-stone-300 text-stone-600 py-3 rounded-xl font-bold hover:bg-stone-50 transition-all">Log Out</button>
+            </div>
+        </div>
+    </main>
+
+    <!-- =================================================== -->
+    <!-- PAGE (NEW): MESSAGES - member-to-member messaging    -->
+    <!-- Requires being logged in via the Member Portal above  -->
+    <!-- =================================================== -->
+    <main id="page-messages" class="page-view py-16 md:py-24 px-4 sm:px-6 min-h-[70vh]">
+        <div class="max-w-3xl mx-auto space-y-6">
+            <div class="space-y-2">
+                <p class="text-xs font-bold text-amber-500 uppercase tracking-widest">Member Messages</p>
+                <h2 class="text-3xl font-bold text-stone-900 serif-heading">Talk to Other Members</h2>
+            </div>
+
+            <!-- Shown if the visitor is not logged in yet -->
+            <div id="messages-logged-out-view" class="hidden bg-stone-50 border border-stone-200 rounded-2xl p-8 text-center space-y-4">
+                <p class="text-stone-600 font-medium">Please log in from the Member Portal first.</p>
+                <button onclick="navigateTo('portal')" class="bg-emerald-800 text-white px-6 py-3 rounded-xl font-bold hover:bg-emerald-700 transition-all">Go to Member Portal</button>
+            </div>
+
+            <!-- Shown once logged in -->
+            <div id="messages-main-view" class="hidden grid sm:grid-cols-3 gap-6 bg-white border border-stone-200 rounded-2xl overflow-hidden shadow-sm" style="min-height: 420px;">
+                <!-- Left column: list of other members to message -->
+                <div class="sm:col-span-1 border-r border-stone-100 bg-stone-50 p-4 space-y-1 overflow-y-auto" style="max-height: 500px;">
+                    <p class="text-xs font-bold text-stone-400 uppercase tracking-wide px-2 mb-2">Members</p>
+                    <div id="members-list"></div>
+                </div>
+                <!-- Right column: the open conversation -->
+                <div class="sm:col-span-2 flex flex-col p-4">
+                    <div id="conversation-header" class="text-sm font-bold text-stone-500 pb-3 border-b border-stone-100 mb-3">Select a member to start chatting</div>
+                    <div id="conversation-messages" class="flex-1 space-y-3 overflow-y-auto mb-3" style="max-height: 340px;"></div>
+                    <div class="flex gap-2">
+                        <input id="message-input" type="text" placeholder="Type a message..." class="flex-1 border border-stone-300 rounded-xl px-4 py-2.5 font-medium focus:outline-none focus:ring-2 focus:ring-emerald-700">
+                        <button onclick="handleSendMessage()" class="bg-emerald-800 text-white px-5 py-2.5 rounded-xl font-bold hover:bg-emerald-700 transition-all">Send</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- MAIN BRAND FOOTER -->
+    <footer class="bg-stone-900 text-white pt-12 md:pt-16 pb-10 px-4 sm:px-6 border-t border-stone-800">
+        <div class="max-w-7xl mx-auto flex flex-col md:flex-row justify-between gap-10 md:gap-12 items-start">
+            <div class="space-y-4 max-w-xs">
+                <h4 class="text-2xl font-bold serif-heading tracking-tight">Praise & Progress</h4>
+                <p class="text-amber-400 font-bold uppercase text-[10px] tracking-widest leading-none">Faith Charity Foundation</p>
+                <p class="text-xs text-stone-400 font-medium">A structured humanitarian organization dedicated to local material care, fundamental educational support, and basic rights defense across Nigeria.</p>
+                <p class="text-[11px] font-mono text-stone-500">Reg No: 8132877</p>
+            </div>
+            <div class="grid sm:grid-cols-2 gap-8 text-[11px] font-bold uppercase tracking-wider text-stone-400 w-full md:w-auto">
+                <div class="space-y-2">
+                    <p class="text-stone-500 font-bold">Headquarters</p>
+                    <p class="text-stone-200 uppercase">Ibadan, Oyo State, Nigeria</p>
+                    <a href="tel:08033486806" class="text-stone-200 tracking-wider block hover:text-amber-400 transition-colors">08033486806</a>
+                     <a href="tel:08068846868" class="text-stone-200 tracking-wider mt-1 block hover:text-amber-400 transition-colors">07055007236</a>
+                     <a href="tel:07064276766" class="text-stone-200 tracking-wider mt-1 block hover:text-amber-400 transition-colors">07064276766</a>
+                     <a href="tel:08068846868" class="text-stone-200 tracking-wider mt-1 block hover:text-amber-400 transition-colors">08068846868</a>
+                </div>
+                <div class="space-y-2 break-all sm:break-normal">
+                    <p class="text-stone-500 font-bold">Inquiries</p>
+                    <a href="mailto:Info@praiseandprogressfaithcharityfoundation" class="text-stone-200 text-xs font-semibold tracking-normal block mt-1 hover:text-amber-400 transition-colors">Info@praiseandprogressfaithcharityfoundation.com.org</a>
+                </div>
+            </div>
+        </div>
+        <div class="max-w-7xl mx-auto mt-12 md:mt-16 text-center border-t border-stone-800 pt-6">
+            <p class="text-[10px] font-bold opacity-40 uppercase tracking-widest">&copy; 2026 Praise and Progress Faith Charity Foundation. Preserving Dignity faithfully.</p>
+        </div>
+    </footer>
+
+    <!-- SYSTEM OPERATIONS DRIVER JS -->
+    <script>
+        // ---------------------------------------------------------------------
+        // This whole <script> block is the "brain" of the site. Because this is
+        // a single-page site, there's no real page navigation - instead every
+        // "page" (Home, Charter, Programs, etc.) is a hidden <div> that gets
+        // shown/hidden by JavaScript. That's what navigateTo() below does.
+        // ---------------------------------------------------------------------
+
+        // The WhatsApp number that "Chat with us" / form submissions message.
+        // Change this single value to redirect all WhatsApp contact points to a different number.
+        const GLOBAL_WHATSAPP_PHONE = "2348033486806";
+
+        // Opens a new browser tab to WhatsApp's "click to chat" link, pre-filled
+        // with a message. This is how the site "sends" volunteer/donation info -
+        // it doesn't use real email or a database, just hands the text to WhatsApp.
+        function launchWhatsAppSupport(customContextText) {
+            const formattedMessage = encodeURIComponent(customContextText || "Hello Praise & Progress Team, I would like to make an enquiry.");
+            window.open(`https://wa.me/${GLOBAL_WHATSAPP_PHONE}?text=${formattedMessage}`, '_blank');
+        }
+
+        // Runs when someone submits the "Volunteer" form: grabs what they typed
+        // and forwards it into a WhatsApp message (see launchWhatsAppSupport above).
+        function handleVolunteerSubmission() {
+            const name = document.getElementById('volunteer-name').value.trim();
+            const email = document.getElementById('volunteer-email').value.trim();
+            const messageContext = `Hello, my name is ${name}. I just completed the volunteer form on the website using this email address: ${email}. I would like to enlist for active service support segments.`;
+            launchWhatsAppSupport(messageContext);
+        }
+
+        // Shows/hides the mobile dropdown menu (the hamburger icon menu on phones).
+        function toggleMobileMenu() {
+            document.getElementById('mobile-menu').classList.toggle('hidden');
+        }
+
+        // Used by the mobile menu links specifically: navigates to a page AND
+        // closes the mobile menu afterwards (desktop links just call navigateTo directly).
+        function handleMobileNav(pageId) {
+            navigateTo(pageId);
+            toggleMobileMenu();
+        }
+
+        // The core "fake page navigation" function for this single-page site.
+        // It hides every section with class "page-view", then reveals only the
+        // one matching the requested pageId (e.g. "home" reveals #page-home).
+        function navigateTo(pageId) {
+            document.querySelectorAll('.page-view').forEach(view => {
+                view.classList.remove('active-page');
+            });
+            
+            const targetPage = document.getElementById(`page-${pageId}`);
+            if(targetPage) {
+                targetPage.classList.add('active-page');
+            }
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // Opens the donation modal (popup) and pre-fills it with the chosen amount.
+        function openDonationForm(amount) {
+            document.getElementById('modal-amount-label').innerText = amount;
+            document.getElementById('modal-step-transfer').classList.remove('hidden');
+            document.getElementById('modal-step-appreciation').classList.add('hidden');
+            document.getElementById('donor-name').value = '';
+            document.getElementById('donation-modal').classList.remove('hidden');
+        }
+
+        // Closes the donation modal (popup).
+        function closeDonationForm() {
+            document.getElementById('donation-modal').classList.add('hidden');
+        }
+
+        // Runs when someone clicks "I've made my transfer" in the donation modal.
+        // There's no real payment processing here - the site trusts that the
+        // person actually paid via bank transfer, and this just logs/confirms it
+        // by switching the modal to a "thank you" view and pinging WhatsApp.
+        function submitDonationVerification() {
+            const donor = document.getElementById('donor-name').value.trim();
+            if(!donor) {
+                alert('Kindly input your identifier name to submit.');
+                return;
+            }
+            
+            const selectedAmt = document.getElementById('modal-amount-label').innerText;
+            const loggingContext = `Hello Praise & Progress Foundation, I have completed a direct transfer allocation of ₦${selectedAmt} under the name/organization: ${donor}. Please verify and log our stewardship donation.`;
+            
+            document.getElementById('modal-step-transfer').classList.add('hidden');
+            document.getElementById('modal-step-appreciation').classList.remove('hidden');
+            
+            // Allow modal to switch view first, then direct log option via WhatsApp route
+            setTimeout(() => {
+                launchWhatsAppSupport(loggingContext);
+            }, 1200);
+        }
+
+        // Rotates the bold headline text on the homepage every 5 seconds
+        // (cycles through the "phrases" list below, fading in/out).
+        const phrases = ["Changing the world", "Defending the weak", "Building the future", "Restructuring hope"];
+        let pIdx = 0;
+        setInterval(() => {
+            const el = document.getElementById('hero-action-text');
+            if(el) {
+                el.style.opacity = '0';
+                setTimeout(() => {
+                    pIdx = (pIdx + 1) % phrases.length;
+                    el.innerText = phrases[pIdx];
+                    el.style.opacity = '1';
+                }, 400);
+            }
+        }, 5000);
+
+        // The list of Bible verses that rotate in the dark green box on the
+        // homepage (runScriptureCycle below swaps to the next one every 5 seconds).
+        const verses = [
+            { t: "He who is kind to the poor lends to the Lord, and he will reward them for what they have done.", r: "Proverbs 19:17" },
+            { t: "Do not withhold good from those to whom it is due, when it is in your power to act.", r: "Proverbs 3:27" },
+            { t: "Give, and it will be given to you. A good measure, pressed down, shaken together and running over.", r: "Luke 6:38" },
+            { t: "Command them to do good, to be rich in good deeds, and to be generous and willing to share.", r: "1 Timothy 6:18" }
+        ];
+        let vIdx = 0;
+        function runScriptureCycle() {
+            const container = document.getElementById('verse-container');
+            const txt = document.getElementById('verse-text');
+            const ref = document.getElementById('verse-ref');
+            if(container && txt && ref) {
+                container.style.opacity = '0.3';
+                setTimeout(() => {
+                    txt.innerText = `"${verses[vIdx].t}"`;
+                    ref.innerText = verses[vIdx].r;
+                    container.style.opacity = '1';
+                    vIdx = (vIdx + 1) % verses.length;
+                }, 400);
+            }
+        }
+        setInterval(runScriptureCycle, 5000);
+        runScriptureCycle();
+
+        lucide.createIcons();
+
+        // Floating WhatsApp Button Handler
+        function openWhatsAppChat() {
+            const phoneNumber = "2348033486806";
+            const message = encodeURIComponent("Hello Praise & Progress Foundation, I would like to enquire about your services.");
+            window.open(`https://wa.me/${phoneNumber}?text=${message}`, '_blank');
+        }
+    </script>
+
+    <!-- FLOATING WHATSAPP BUTTON -->
+    <button onclick="openWhatsAppChat()" class="fixed bottom-6 right-6 sm:bottom-8 sm:right-8 bg-green-500 hover:bg-green-600 text-white rounded-full p-4 shadow-lg shadow-green-500/40 hover:shadow-xl hover:shadow-green-500/60 transition-all z-40 group animate-bounce-gentle">
+        <i data-lucide="message-circle" class="w-6 h-6 sm:w-7 sm:h-7"></i>
+        <span class="absolute -top-10 right-0 bg-green-600 text-white text-xs font-bold px-3 py-2 rounded-lg whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none">Chat with us</span>
+    </button>
+
+    <style>
+        @keyframes bounce-gentle {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-8px); }
+        }
+        .animate-bounce-gentle {
+            animation: bounce-gentle 2s infinite;
+        }
+    </style>
+    <!-- =================================================== -->
+    <!-- NEW: MEMBER PORTAL + MESSAGES SCRIPT                 -->
+    <!-- Talks to the separate backend server in /backend.     -->
+    <!-- =================================================== -->
+    <script>
+        // -----------------------------------------------------------------
+        // IMPORTANT: change this to wherever you deploy the /backend folder.
+        // While testing on your own computer with "npm start" in /backend,
+        // it runs at http://localhost:4000. Once you deploy it (see README.md),
+        // replace this with your real backend URL, e.g.:
+        //   const API_BASE_URL = "https://your-backend-name.onrender.com";
+        // -----------------------------------------------------------------
+        const API_BASE_URL = "http://localhost:4000";
+
+        // We keep the logged-in member's session token in the browser's
+        // localStorage, so they stay logged in even after closing the tab.
+        function getToken() { return localStorage.getItem('pp_token'); }
+        function getEmail() { return localStorage.getItem('pp_email'); }
+        function saveSession(token, email) {
+            localStorage.setItem('pp_token', token);
+            localStorage.setItem('pp_email', email);
+        }
+        function clearSession() {
+            localStorage.removeItem('pp_token');
+            localStorage.removeItem('pp_email');
+        }
+
+        // Small helper: shows an error message under the portal forms.
+        function showPortalError(text) {
+            const el = document.getElementById('portal-error');
+            el.textContent = text;
+            el.classList.remove('hidden');
+        }
+
+        // Switches between the "Create Account" and "Log In" tabs on the portal page.
+        function showPortalTab(tab) {
+            const signupView = document.getElementById('portal-signup-view');
+            const loginView = document.getElementById('portal-login-view');
+            const signupTab = document.getElementById('portal-tab-signup');
+            const loginTab = document.getElementById('portal-tab-login');
+            if (tab === 'signup') {
+                signupView.classList.remove('hidden');
+                loginView.classList.add('hidden');
+                signupTab.classList.add('bg-white', 'shadow-sm');
+                loginTab.classList.remove('bg-white', 'shadow-sm');
+            } else {
+                loginView.classList.remove('hidden');
+                signupView.classList.add('hidden');
+                loginTab.classList.add('bg-white', 'shadow-sm');
+                signupTab.classList.remove('bg-white', 'shadow-sm');
+            }
+        }
+
+        // Updates the portal page to show either the forms, or the "you're logged in" view.
+        function refreshPortalView() {
+            const loggedIn = !!getToken();
+            document.getElementById('portal-logged-in-view').classList.toggle('hidden', !loggedIn);
+            document.getElementById('portal-tab-signup').parentElement.classList.toggle('hidden', loggedIn);
+            document.getElementById('portal-signup-view').classList.toggle('hidden', loggedIn);
+            document.getElementById('portal-login-view').classList.toggle('hidden', loggedIn);
+            if (loggedIn) {
+                document.getElementById('portal-logged-in-email').textContent = getEmail();
+            }
+        }
+
+        // Calls the backend to generate a brand-new member account (email + password).
+        async function handleSignup() {
+            const displayName = document.getElementById('signup-display-name').value;
+            document.getElementById('portal-error').classList.add('hidden');
+            try {
+                const response = await fetch(`${API_BASE_URL}/api/auth/signup`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ displayName })
+                });
+                const data = await response.json();
+                if (!response.ok) { showPortalError(data.error || 'Something went wrong.'); return; }
+
+                // Show the generated email + password so the member can save it.
+                document.getElementById('signup-result-email').textContent = data.email;
+                document.getElementById('signup-result-password').textContent = data.password;
+                document.getElementById('signup-result').classList.remove('hidden');
+
+                saveSession(data.token, data.email);
+                refreshPortalView();
+            } catch (err) {
+                showPortalError('Could not reach the server. Is the backend running?');
+            }
+        }
+
+        // Calls the backend to log an existing member in.
+        async function handleLogin() {
+            const email = document.getElementById('login-email').value;
+            const password = document.getElementById('login-password').value;
+            document.getElementById('portal-error').classList.add('hidden');
+            try {
+                const response = await fetch(`${API_BASE_URL}/api/auth/login`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ email, password })
+                });
+                const data = await response.json();
+                if (!response.ok) { showPortalError(data.error || 'Login failed.'); return; }
+
+                saveSession(data.token, data.email);
+                refreshPortalView();
+            } catch (err) {
+                showPortalError('Could not reach the server. Is the backend running?');
+            }
+        }
+
+        function handleLogout() {
+            clearSession();
+            refreshPortalView();
+            navigateTo('portal');
+        }
+
+        // -----------------------------------------------------------------
+        // MESSAGING
+        // -----------------------------------------------------------------
+        let currentConversationUserId = null;
+        let messagesPollTimer = null;
+
+        // Loads the page and, if logged in, shows the messaging UI and member list.
+        async function refreshMessagesView() {
+            const loggedIn = !!getToken();
+            document.getElementById('messages-logged-out-view').classList.toggle('hidden', loggedIn);
+            document.getElementById('messages-main-view').classList.toggle('hidden', !loggedIn);
+            if (loggedIn) {
+                await loadMembersList();
+            }
+        }
+
+        // Fetches every other member so the user can pick who to message.
+        async function loadMembersList() {
+            try {
+                const response = await fetch(`${API_BASE_URL}/api/messages/users`, {
+                    headers: { 'Authorization': `Bearer ${getToken()}` }
+                });
+                const data = await response.json();
+                const container = document.getElementById('members-list');
+                container.innerHTML = '';
+                (data.users || []).forEach(user => {
+                    const btn = document.createElement('button');
+                    btn.className = 'w-full text-left px-3 py-2.5 rounded-lg font-semibold text-sm text-stone-700 hover:bg-stone-100 transition-colors';
+                    btn.textContent = user.display_name;
+                    btn.onclick = () => openConversation(user.id, user.display_name);
+                    container.appendChild(btn);
+                });
+            } catch (err) {
+                console.error('Could not load members list', err);
+            }
+        }
+
+        // Opens the conversation with a specific member and starts polling for new messages.
+        function openConversation(userId, displayName) {
+            currentConversationUserId = userId;
+            document.getElementById('conversation-header').textContent = `Conversation with ${displayName}`;
+            loadConversation();
+
+            // Stop any previous polling loop, then poll this conversation every 4 seconds.
+            if (messagesPollTimer) clearInterval(messagesPollTimer);
+            messagesPollTimer = setInterval(loadConversation, 4000);
+        }
+
+        // Fetches and displays the message history with the currently open conversation.
+        async function loadConversation() {
+            if (!currentConversationUserId) return;
+            try {
+                const response = await fetch(`${API_BASE_URL}/api/messages/conversation/${currentConversationUserId}`, {
+                    headers: { 'Authorization': `Bearer ${getToken()}` }
+                });
+                const data = await response.json();
+                const container = document.getElementById('conversation-messages');
+                container.innerHTML = '';
+                (data.conversation || []).forEach(msg => {
+                    const bubble = document.createElement('div');
+                    const isMine = String(msg.sender_id) !== String(currentConversationUserId);
+                    bubble.className = isMine
+                        ? 'ml-auto max-w-[75%] bg-emerald-800 text-white px-4 py-2.5 rounded-2xl rounded-br-sm text-sm font-medium'
+                        : 'mr-auto max-w-[75%] bg-stone-100 text-stone-800 px-4 py-2.5 rounded-2xl rounded-bl-sm text-sm font-medium';
+                    bubble.textContent = msg.body;
+                    container.appendChild(bubble);
+                });
+                container.scrollTop = container.scrollHeight;
+            } catch (err) {
+                console.error('Could not load conversation', err);
+            }
+        }
+
+        // Sends the typed message to the currently open conversation.
+        async function handleSendMessage() {
+            const input = document.getElementById('message-input');
+            const body = input.value.trim();
+            if (!body || !currentConversationUserId) return;
+            try {
+                await fetch(`${API_BASE_URL}/api/messages/send`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${getToken()}`
+                    },
+                    body: JSON.stringify({ toUserId: currentConversationUserId, body })
+                });
+                input.value = '';
+                loadConversation();
+            } catch (err) {
+                console.error('Could not send message', err);
+            }
+        }
+
+        // Whenever the visitor navigates to the portal or messages page, refresh their state.
+        // (This "wraps" the original navigateTo function without changing its own code above.)
+        const originalNavigateTo = navigateTo;
+        navigateTo = function(pageId) {
+            originalNavigateTo(pageId);
+            if (pageId === 'portal') refreshPortalView();
+            if (pageId === 'messages') refreshMessagesView();
+        };
+
+        // Show the correct logged-in/out state as soon as the page loads.
+        refreshPortalView();
+    </script>
+</body>
+</html>
